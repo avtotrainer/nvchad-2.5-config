@@ -85,6 +85,16 @@ foreach ($exe in 'nvim', 'git') {
     }
 }
 
+# Neovim's Windows build is not code-signed; Smart App Control may refuse to run it
+try { nvim --version | Out-Null } catch {
+    if ($_.Exception.Message -match 'Application Control') {
+        throw ('Windows Smart App Control blocked nvim.exe itself (Neovim releases are not code-signed). ' +
+               'Turn it off in Windows Security > App & browser control > Smart App Control ' +
+               '(re-enabling may require resetting Windows), then run this script again.')
+    }
+    throw
+}
+
 # ---------------------------------------------------------------- 2. config
 $cfg = Join-Path $env:LOCALAPPDATA $AppName
 if ($AppName -ne 'nvim') { $env:NVIM_APPNAME = $AppName }
