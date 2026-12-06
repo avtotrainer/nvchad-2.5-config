@@ -121,8 +121,24 @@ if ($LASTEXITCODE -ne 0) {
     Write-Warning "bootstrap exited with code $LASTEXITCODE - open nvim and run :checkhealth"
 }
 
+# ---------------------------------------------------------------- Smart App Control
+# SAC (Windows 11) refuses to load unsigned DLLs it does not know, which includes
+# every treesitter parser built on this machine. The config then falls back to
+# regex syntax highlighting; LSP, Copilot and the rest work normally.
+$sacOn = $false
+try {
+    $sac = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -Name VerifiedAndReputablePolicyState -ErrorAction Stop
+    $sacOn = ($sac.VerifiedAndReputablePolicyState -eq 1)
+} catch { }
+
 # ---------------------------------------------------------------- done
 Write-Host ''
+if ($sacOn) {
+    Write-Warning ('Smart App Control is ON: treesitter parsers cannot be loaded, so highlighting uses ' +
+                   'Vim regex syntax instead. Everything else works. To get treesitter highlighting, ' +
+                   'turn it off in Windows Security > App & browser control > Smart App Control ' +
+                   '(read the dialog: re-enabling may require resetting Windows), then run this script again.')
+}
 Write-Host 'Done!' -ForegroundColor Green
 Write-Host 'Remaining manual steps:'
 Write-Host '  1. Open a NEW terminal (PATH changes).'

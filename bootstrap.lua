@@ -20,9 +20,21 @@ vim.defer_fn(function()
 		local spec = require("lazy.core.config").plugins["nvim-treesitter"]
 		local opts = require("lazy.core.plugin").values(spec, "opts", false)
 		local parsers = opts.ensure_installed or {}
-		log("treesitter: installing " .. table.concat(parsers, ", "))
-		require("nvim-treesitter").install(parsers):wait(900000)
-		log("treesitter: installed " .. table.concat(require("nvim-treesitter").get_installed(), ", "))
+		local blocked = require("utils.treesitter").build_blocked()
+		if blocked then
+			log("treesitter: skipped (" .. blocked .. ") - regex syntax will be used")
+		else
+			log("treesitter: installing " .. table.concat(parsers, ", "))
+			require("nvim-treesitter").install(parsers):wait(900000)
+			local installed = require("nvim-treesitter").get_installed()
+			local missing = vim.tbl_filter(function(p)
+				return not vim.tbl_contains(installed, p)
+			end, parsers)
+			log("treesitter: installed " .. table.concat(installed, ", "))
+			if #missing > 0 then
+				log("treesitter: WARNING failed " .. table.concat(missing, ", ") .. " - regex syntax will be used")
+			end
+		end
 
 		-- 2) Mason packages (NvChad's :MasonInstallAll)
 		local mason = require("nvchad.mason")

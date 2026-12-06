@@ -49,27 +49,29 @@ return {
 				dofile(vim.g.base46_cache .. "treesitter")
 			end)
 
-			-- Windows: tree-sitter ნაგულისხმევად cl.exe-ს ეძებს; MinGW gcc-ით მუშაობს
-			if vim.fn.has("win32") == 1 and not vim.env.CC and vim.fn.executable("gcc") == 1 then
-				vim.env.CC = "gcc"
-			end
+			local tsu = require("utils.treesitter")
+			tsu.setup_compiler()
 
 			local ts = require("nvim-treesitter")
 			ts.setup()
 
-			if vim.fn.executable("tree-sitter") == 1 then
+			-- parser-ების აწყობა მხოლოდ იქ, სადაც შესაძლებელია; სხვაგან regex syntax
+			-- (მიზეზი: :lua print(vim.g.ts_build_blocked); install.ps1 ამას ერთხელ აფრთხილებს)
+			if not tsu.build_blocked() then
 				ts.install(opts.ensure_installed or {}) -- უკვე დაყენებულებს გამოტოვებს
-			else
-				vim.notify_once("tree-sitter CLI not found: parsers will not be installed", vim.log.levels.WARN)
 			end
 
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(args)
-					if pcall(vim.treesitter.start, args.buf) then
-						vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-					end
+					tsu.attach(args.buf)
 				end,
 			})
+			-- plugin BufReadPost-ზე იტვირთება: პირველი ფაილის FileType უკვე გასულია
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				if vim.api.nvim_buf_is_loaded(buf) then
+					tsu.attach(buf)
+				end
+			end
 		end,
 		opts = {
 			ensure_installed = {

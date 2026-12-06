@@ -25,6 +25,7 @@
 | `lua/options.lua` | Linux-ზე wl-clipboard; Windows-ზე shell = pwsh/powershell |
 | `lua/chadrc.lua` | Windows-ზე `M.mason.pkgs` — `:MasonInstallAll` LSP-ებს სხვაგვარად მხოლოდ ფაილის გახსნის შემდეგ ხედავს |
 | `lua/plugins/init.lua` | nvim-treesitter `main`: parser-ების დაყენება, highlight/indent `FileType`-ზე |
+| `lua/utils/treesitter.lua` | ამოწმებს, შეიძლება თუ არა parser-ების აწყობა (CLI, gcc, Smart App Control); parser-ის გარეშე regex syntax-ზე გადადის |
 | `lua/plugins/copilot.lua` | Copilot; NixOS-ზე PATH-ის `copilot-language-server` ან nodejs რეჟიმი |
 | `lua/utils/telescope_menu.lua` | ლოგები `stdpath()`-ით, გასუფთავება `vim.fn.delete()`-ით |
 
@@ -41,4 +42,5 @@
 
 - **`nvim` ვერ მოიძებნა** — დაყენების შემდეგ ახალი ტერმინალი გახსენი.
 - **ფაილს ვერ ინახავ** — nvim Start მენიუდან `C:\Program Files\Neovim\bin`-ში იხსნება; გახსენი ტერმინალიდან სამუშაო საქაღალდეში.
+- **Python/TS ფაილებს treesitter highlight არ აქვს** — სავარაუდოდ Windows 11-ის **Smart App Control** ჩართულია: ის ბლოკავს ამ კომპიუტერზე აწყობილ ყველა parser-ს (`Application Control policy has blocked this file`, error 4551). კონფიგი ამას თავად ამოიცნობს, parser-ებს აღარ აწყობს და Vim-ის regex syntax-ს იყენებს; LSP, Copilot და დანარჩენი ჩვეულებრივ მუშაობს. Neovim-თან ერთად მოყოლილი parser-ები (lua, vim, vimdoc, markdown, c, query) ხელმოწერილია და მუშაობს. მიზეზის ნახვა: `:lua print(vim.g.ts_build_blocked)`. სრული treesitter-ისთვის: Windows Security → App & browser control → Smart App Control → Off (უკან ჩართვას შეიძლება Windows-ის გადაყენება დასჭირდეს), შემდეგ `install.ps1` თავიდან.
 - **Copilot `NotSignedIn`** — github.com/settings/copilot-ზე ჩართე Copilot Free, შემდეგ `:Copilot auth signout` → `:Copilot auth signin` → nvim-ის გადატვირთვა.
