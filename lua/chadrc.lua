@@ -10,11 +10,14 @@ M.base46 = {
   theme = "gruvbox",
   transparency = true,
 
-  -- base03 = ტერმინალის ფერი 8 (bright black). base46-ის #484442 ზედმეტად ჩამქრალია;
-  -- #928374 = gruvbox gray, იგივე, რაც alacritty-ში.
+  -- #928374 = gruvbox gray, იგივე, რაც alacritty-ში (bright black). base46-ის ორიგინალები
+  -- ფონზე თითქმის არ ჩანს:
+  --   base03  (#484442) — ტერმინალის ფერი 8
+  --   grey_fg (#4e4e4e) — Comment, @comment, cmp/blink ჩარჩოები, gitsigns blame, nvim-tree, dap, leap …
   changed_themes = {
     gruvbox = {
       base_16 = { base03 = "#928374" },
+      base_30 = { grey_fg = "#928374" },
     },
   },
 
@@ -33,6 +36,12 @@ M.base46 = {
       bg = "#461414",
       fg = "none",
     },
+  },
+
+  -- ახალი ჯგუფები hl_add-ში (hl_override მხოლოდ base46-ში უკვე არსებულ ჯგუფებს ცვლის).
+  hl_add = {
+    -- Copilot-ის შეთავაზება — იგივე grey_fg, რაც კომენტარებს (ზემოთ changed_themes)
+    CopilotSuggestion = { fg = "grey_fg", italic = true },
   },
 }
 
